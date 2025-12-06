@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VCBS RESEARCH REPORT</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+--bg-deep: #050a07; --bg-card: #0c1410; --neon-green: #00ffa3; --neon-dim: #008f5b;
+--text-light: #e0fff4; --text-gray: #8ba399; --alert-red: #ff2a6d;
+--glow-green: 0 0 15px rgba(0, 255, 163, 0.15); --glass: rgba(12, 20, 16, 0.85);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background-color: var(--bg-deep); color: var(--text-light); font-family: 'Inter', sans-serif; min-height: 100vh; padding: 40px 20px; background-image: linear-gradient(rgba(0, 255, 163, 0.02) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 255, 163, 0.02) 1px, transparent 1px); background-size: 30px 30px; overflow-x: hidden; }
+::-webkit-scrollbar { width: 4px; } ::-webkit-scrollbar-track { background: #050a07; } ::-webkit-scrollbar-thumb { background: var(--neon-dim); border-radius: 3px; }
+@keyframes slideUpFade { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes shimmerText { 0% { background-position: -200% center; } 100% { background-position: 200% center; } }
+header { text-align: center; margin-bottom: 50px; position: relative; padding: 0 10px; }
+.brand-name { font-family: 'Chakra Petch', sans-serif; font-size: 3.5rem; font-weight: 700; text-transform: uppercase; letter-spacing: 3px; margin-bottom: 5px; background: linear-gradient(90deg, var(--neon-green) 0%, #fff 50%, var(--neon-green) 100%); background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: shimmerText 5s linear infinite; filter: drop-shadow(0 0 10px rgba(0, 255, 163, 0.3)); line-height: 1.2; }
+.subtitle { font-family: 'JetBrains Mono', monospace; color: var(--neon-green); font-size: 0.9rem; letter-spacing: 2px; opacity: 0.8; border: 1px solid var(--neon-dim); display: inline-block; padding: 5px 15px; border-radius: 20px; background: rgba(0, 255, 163, 0.05); }
+.phase-wrapper { max-width: 1200px; margin: 0 auto 30px; border-radius: 8px; border: 1px solid rgba(0, 255, 163, 0.15); background: var(--glass); backdrop-filter: blur(10px); overflow: hidden; transition: all 0.4s ease; position: relative; }
+.phase-wrapper:hover { border-color: var(--neon-green); box-shadow: 0 0 20px rgba(0, 255, 163, 0.1); }
+.phase-header { padding: 20px 30px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; background: linear-gradient(90deg, rgba(0, 255, 163, 0.02), transparent); border-bottom: 1px solid transparent; transition: all 0.3s; }
+.phase-wrapper.active .phase-header { border-bottom: 1px solid var(--neon-dim); background: linear-gradient(90deg, rgba(0, 255, 163, 0.08), transparent); }
+.phase-info { display: flex; align-items: center; gap: 20px; }
+.phase-num { font-family: 'Chakra Petch', sans-serif; font-size: 1.5rem; color: var(--bg-deep); background: var(--neon-green); width: 50px; height: 50px; min-width: 50px; display: flex; align-items: center; justify-content: center; font-weight: 700; clip-path: polygon(10% 0, 100% 0, 100% 90%, 90% 100%, 0 100%, 0 10%); }
+.phase-title { font-family: 'Chakra Petch', sans-serif; font-size: 1.2rem; color: #fff; text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+.phase-desc { font-family: 'Inter', sans-serif; font-size: 0.85rem; color: var(--text-gray); margin-top: 5px; }
+.toggle-icon { color: var(--neon-green); font-size: 1.5rem; transition: transform 0.4s ease; }
+.phase-wrapper.active .toggle-icon { transform: rotate(180deg); }
+.phase-content { max-height: 0; overflow: hidden; transition: max-height 0.8s cubic-bezier(0.2, 1, 0.2, 1); }
+.phase-wrapper.active .phase-content { max-height: 5000px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 25px; padding: 30px; }
+.flip-card { background-color: transparent; height: 550px; perspective: 1000px; opacity: 0; }
+.flip-card-inner { position: relative; width: 100%; height: 100%; text-align: left; transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1); transform-style: preserve-3d; }
+.flip-card:hover .flip-card-inner { transform: rotateY(180deg); }
+.flip-card.mobile-flip .flip-card-inner { transform: rotateY(180deg); }
+.flip-card-front, .flip-card-back { position: absolute; width: 100%; height: 100%; -webkit-backface-visibility: hidden; backface-visibility: hidden; border-radius: 8px; border: 1px solid rgba(0, 255, 163, 0.2); background: var(--bg-card); box-shadow: 0 5px 15px rgba(0,0,0,0.5); display: flex; flex-direction: column; overflow: hidden; }
+.flip-card-front { padding: 25px; background: linear-gradient(160deg, rgba(0,255,163,0.03) 0%, var(--bg-card) 50%); }
+.module-badge { font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: var(--neon-green); border: 1px solid var(--neon-green); padding: 2px 8px; width: fit-content; margin-bottom: 15px; }
+.card-title { font-family: 'Chakra Petch', sans-serif; font-size: 1.3rem; line-height: 1.4; margin-bottom: 20px; color: #fff; text-shadow: 0 0 10px rgba(0,0,0,0.5); font-weight: 600; }
+.req-box { flex-grow: 1; overflow-y: auto; margin-bottom: 15px; padding-right: 5px; }
+.req-title { font-family: 'JetBrains Mono', monospace; color: var(--text-gray); font-size: 0.8rem; margin-bottom: 10px; border-bottom: 1px dashed rgba(255,255,255,0.1); padding-bottom: 5px; }
+.req-list { list-style: none; }
+.req-list li { font-size: 0.9rem; color: var(--text-light); margin-bottom: 12px; position: relative; padding-left: 15px; line-height: 1.5; }
+.req-list li::before { content: "▹"; position: absolute; left: 0; color: var(--neon-green); }
+.flip-hint { text-align: center; font-size: 0.75rem; font-family: 'JetBrains Mono', monospace; color: var(--neon-dim); margin-bottom: 15px; animation: blink 2s infinite; } @keyframes blink { 50% { opacity: 0.3; } }
+.deadline-wrapper { margin-top: auto; border-top: 1px solid rgba(0, 255, 163, 0.3); padding-top: 10px; display: flex; align-items: center; gap: 10px; }
+.deadline-label { font-family: 'Chakra Petch', sans-serif; font-size: 0.7rem; color: var(--neon-green); white-space: nowrap; font-weight: 700; }
+.deadline-input { background: rgba(0, 0, 0, 0.3); border: none; border-bottom: 1px solid var(--text-gray); color: var(--text-light); font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; width: 100%; padding: 5px; transition: 0.3s; }
+.deadline-input:focus { outline: none; border-bottom-color: var(--neon-green); background: rgba(0, 255, 163, 0.05); }
+.flip-card-back { transform: rotateY(180deg); background: #080d0a; border-color: var(--alert-red); }
+.flip-card-back::after { content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06)); background-size: 100% 2px, 3px 100%; pointer-events: none; z-index: 10; }
+.terminal-header { background: rgba(255, 42, 109, 0.1); padding: 8px 15px; font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: var(--alert-red); border-bottom: 1px solid var(--alert-red); display: flex; justify-content: space-between; }
+.terminal-body { padding: 20px; overflow-y: auto; flex-grow: 1; font-family: 'JetBrains Mono', monospace; }
+.section-title { color: #fff; font-size: 0.85rem; font-weight: 700; margin-top: 15px; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+.section-title.red { color: var(--alert-red); text-shadow: 0 0 5px var(--alert-red); }
+.section-title.green { color: var(--neon-green); text-shadow: 0 0 5px var(--neon-green); margin-top: 25px; }
+.terminal-text { font-size: 0.8rem; color: #c0c0c0; line-height: 1.6; margin-bottom: 10px; padding-left: 10px; border-left: 1px solid rgba(255,255,255,0.1); }
+.data-cmd { background: rgba(0, 255, 163, 0.05); padding: 10px; border-radius: 4px; border: 1px dashed var(--neon-dim); color: var(--neon-green); font-size: 0.75rem; }
+.deliverables-container { max-width: 1200px; margin: 50px auto 0; border-top: 2px solid var(--neon-green); padding-top: 30px; }
+.dl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+.dl-item { background: rgba(255, 255, 255, 0.03); padding: 15px; border-radius: 4px; border-left: 3px solid var(--neon-green); }
+.dl-title { font-family: 'Chakra Petch', sans-serif; font-size: 0.9rem; color: var(--neon-green); margin-bottom: 5px; font-weight: 700; }
+.dl-desc { font-size: 0.8rem; color: var(--text-gray); }
+@media (max-width: 768px) {
+body { padding: 20px 10px; }
+.brand-name { font-size: 2.2rem; }
+.phase-header { padding: 15px; }
+.phase-num { width: 40px; height: 40px; min-width: 40px; font-size: 1.2rem; }
+.grid { padding: 15px 10px; gap: 20px; }
+.flip-card { height: 600px; }
+}
+</style>
+</head>
+<body>
+<header>
+<div class="brand-name">VCBS RESEARCH</div>
+<div class="subtitle">VIETNAM TECH & TELECOM INDUSTRY</div>
+</header>
+
+<div class="phase-wrapper">
+    <div class="phase-header" onclick="togglePhase(this)">
+        <div class="phase-info">
+            <div class="phase-num">01</div>
+            <div>
+                <div class="phase-title">CẤU TRÚC NGÀNH & VỊ THẾ CẠNH TRANH (THE BATTLEFIELD)</div>
+                <div class="phase-desc">Mục tiêu: Hiểu rõ sân chơi, vẽ lại dòng tiền từ túi khách hàng qua các trạm trung chuyển, và xác định ai là kẻ nắm "yết hầu" hạ tầng.</div>
+            </div>
+        </div>
+        <div class="toggle-icon">▼</div>
+    </div>
+    <div class="phase-content">
+        <div class="grid">
+            <div class="flip-card" onclick="mobileFlip(this)">
+                <div class="flip-card-inner">
+                    <div class="flip-card-front">
+                        <div class="module-badge">MODULE 1.1</div>
+                        <h3 class="card-title">Giải phẫu Chuỗi giá trị (Value Chain Deep-dive)</h3>
+                        <div class="req-box">
+                            <div class="req-title">CORE REQUIREMENTS</div>
+                            <ul class="req-list">
+                                <li>Vẽ sơ đồ tách biệt 2 luồng (Dual-Flow Mapping): Luồng 1 (Hard - Viễn thông): Nhà cung cấp thiết bị -> Hạ tầng quốc tế -> Trục xương sống -> Truy nhập -> Khách hàng. Luồng 2 (Soft - Công nghệ): Khách hàng -> Nhà tư vấn -> Nhà thầu chính -> Offshore Center -> Developer.</li>
+                                <li>Profit Pool Analysis: Xác định "vùng trũng lợi nhuận". Telco: Tiền nằm ở khâu bán buôn hay bán lẻ? Tech: Tiền nằm ở khâu "Bán giờ làm" hay "Bán bản quyền"?</li>
+                            </ul>
+                        </div>
+                        <div class="flip-hint">[ TAP TO REVEAL HIDDEN DATA ]</div>
+                        <div class="deadline-wrapper" onclick="event.stopPropagation()">
+                            <span class="deadline-label">DEADLINE:</span>
+                            <input type="text" class="deadline-input" placeholder="dd/mm/yyyy">
+                        </div>
+                    </div>
+                    <div class="flip-card-back">
+                        <div class="terminal-header"><span>STATUS: CLASSIFIED</span><span>[●] REC</span></div>
+                        <div class="terminal-body">
+                            <div class="section-title red">⚠ GÓC KHUẤT (HIDDEN)</div>
+                            <div class="terminal-text">
+                                - Tử huyệt Hạ tầng (The Choke Point): 70-80% Internet VN đi qua 5-7 tuyến cáp biển. Khi đứt cáp, ông nào tự chủ hướng đất liền thì sống, ông nào đi thuê (IP Transit) thì biên lãi mòn.<br>
+                                - Vendor Lock-in: Các Telco phụ thuộc ai để vận hành 5G/Core Network? Chi phí License/Support hàng năm?<br>
+                                - Wage Arbitrage: Khoảng cách chênh lệch lương IT VN và giá bán quốc tế đang thu hẹp hay mở rộng?
+                            </div>
+                            
+                            <div class="section-title green">⚡ DATA TASK</div>
+                            <div class="data-cmd">
+                                - Map sở hữu hạ tầng: Tổng hợp dung lượng băng thông quốc tế (Viettel, VNPT, FPT, CMC). Vẽ chart % Tự chủ vs % Đi thuê.<br>
+                                - Outage Impact: Lập bảng tần suất đứt cáp 3 năm qua đối chiếu Biến động Gross Margin.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flip-card" onclick="mobileFlip(this)">
+                <div class="flip-card-inner">
+                    <div class="flip-card-front">
+                        <div class="module-badge">MODULE 1.2</div>
+                        <h3 class="card-title">Cấu trúc thị trường & Cạnh tranh (Market Structure)</h3>
+                        <div class="req-box">
+                            <div class="req-title">CORE REQUIREMENTS</div>
+                            <ul class="req-list">
+                                <li>Định hình thị trường: Telco: Độc quyền nhóm (Oligopoly) với Big 3 (Viettel, VNPT, Mobi). Tính chỉ số HHI. Tech: Phân mảnh (Fragmented) với hàng nghìn công ty nhỏ, nhóm Big Tech (FPT, CMC) thâu tóm hợp đồng lớn.</li>
+                                <li>Rào cản gia nhập: Tại sao Gmobile/Vietnamobile "sống dở chết dở"? (Do không đấu giá được băng tần hay do CAPEX quá lớn?).</li>
+                            </ul>
+                        </div>
+                        <div class="flip-hint">[ TAP TO REVEAL HIDDEN DATA ]</div>
+                        <div class="deadline-wrapper" onclick="event.stopPropagation()">
+                            <span class="deadline-label">DEADLINE:</span>
+                            <input type="text" class="deadline-input" placeholder="dd/mm/yyyy">
+                        </div>
+                    </div>
+                    <div class="flip-card-back">
+                        <div class="terminal-header"><span>STATUS: CLASSIFIED</span><span>[●] REC</span></div>
+                        <div class="terminal-body">
+                            <div class="section-title red">⚠ GÓC KHUẤT (HIDDEN)</div>
+                            <div class="terminal-text">
+                                - The Spectrum War: Chi phí đấu giá băng tần 5G hàng nghìn tỷ được vốn hóa và khấu hao trong bao nhiêu năm? Đè nặng giá vốn tương lai thế nào?<br>
+                                - Shadow Competitors: Các OTT (Zalo, Messenger) đã "giết" doanh thu SMS/Thoại truyền thống (Cannibalization) như thế nào?
+                            </div>
+                            
+                            <div class="section-title green">⚡ DATA TASK</div>
+                            <div class="data-cmd">
+                                - Market Share Shift: Thu thập thị phần thuê bao (Mobile & Broadband) trong 5 năm. Tìm mảng gánh tăng trưởng (Data vs Thoại).<br>
+                                - Headcount Census: Thống kê quy mô nhân sự Top 5 cty Outsourcing vs Tốc độ tăng doanh thu ngành.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="phase-wrapper">
+    <div class="phase-header" onclick="togglePhase(this)">
+        <div class="phase-info">
+            <div class="phase-num">02</div>
+            <div>
+                <div class="phase-title">GIẢI PHẪU DOANH NGHIỆP & VẬN HÀNH (THE MACHINE)</div>
+                <div class="phase-desc">Mục tiêu: Đi sâu vào từng DN, hiểu mô hình "Lấy ngắn nuôi dài" và hiệu quả sử dụng tài sản (Con người & Thiết bị).</div>
+            </div>
+        </div>
+        <div class="toggle-icon">▼</div>
+    </div>
+    <div class="phase-content">
+        <div class="grid">
+            <div class="flip-card" onclick="mobileFlip(this)">
+                <div class="flip-card-inner">
+                    <div class="flip-card-front">
+                        <div class="module-badge">MODULE 2.1</div>
+                        <h3 class="card-title">Mảng Tech: Con người là Tài sản (Human Capital Efficiency)</h3>
+                        <div class="req-box">
+                            <div class="req-title">CORE REQUIREMENTS</div>
+                            <ul class="req-list">
+                                <li>Pyramid Structure (Cấu trúc tháp): Mô hình "Senior gánh team": 1 Senior kèm 5-10 Fresher nhưng charge tiền khách theo rate tiêu chuẩn.</li>
+                                <li>Unit Economics: Tính Revenue per Employee (Doanh thu/đầu người) và Cost per Employee.</li>
+                            </ul>
+                        </div>
+                        <div class="flip-hint">[ TAP TO REVEAL HIDDEN DATA ]</div>
+                        <div class="deadline-wrapper" onclick="event.stopPropagation()">
+                            <span class="deadline-label">DEADLINE:</span>
+                            <input type="text" class="deadline-input" placeholder="dd/mm/yyyy">
+                        </div>
+                    </div>
+                    <div class="flip-card-back">
+                        <div class="terminal-header"><span>STATUS: CLASSIFIED</span><span>[●] REC</span></div>
+                        <div class="terminal-body">
+                            <div class="section-title red">⚠ GÓC KHUẤT (HIDDEN)</div>
+                            <div class="terminal-text">
+                                - Attrition Rate: Chỉ số tử huyệt. Nếu >20%, chi phí tuyển dụng/đào tạo lại sẽ ăn mòn lợi nhuận.<br>
+                                - The Bench Trap: Số lượng nhân sự "On bench" (ngồi chơi nhận lương) là bao nhiêu?<br>
+                                - Billable vs. Non-billable: Công bố 30k nhân viên nhưng bao nhiêu người thực sự làm ra tiền?
+                            </div>
+                            
+                            <div class="section-title green">⚡ DATA TASK</div>
+                            <div class="data-cmd">
+                                - Spread Analysis: Vẽ biểu đồ so sánh tốc độ tăng [Doanh thu/Người] vs [Chi phí lương/Người] trong 5 năm.<br>
+                                - Glassdoor Check: Ước lượng tỷ lệ nghỉ việc và tâm lý nhân sự.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flip-card" onclick="mobileFlip(this)">
+                <div class="flip-card-inner">
+                    <div class="flip-card-front">
+                        <div class="module-badge">MODULE 2.2</div>
+                        <h3 class="card-title">Mảng Telco: Hạ tầng là Gánh nặng (Capital Intensity)</h3>
+                        <div class="req-box">
+                            <div class="req-title">CORE REQUIREMENTS</div>
+                            <ul class="req-list">
+                                <li>Chỉ số sống còn: ARPU (Doanh thu TB/thuê bao), Churn Rate (Tỷ lệ rời mạng).</li>
+                                <li>CAPEX Cycle: Xác định DN đang ở giai đoạn "Gieo hạt" (Đầu tư - Dòng tiền âm) hay "Hái quả" (Khai thác - Dòng tiền dương).</li>
+                            </ul>
+                        </div>
+                        <div class="flip-hint">[ TAP TO REVEAL HIDDEN DATA ]</div>
+                        <div class="deadline-wrapper" onclick="event.stopPropagation()">
+                            <span class="deadline-label">DEADLINE:</span>
+                            <input type="text" class="deadline-input" placeholder="dd/mm/yyyy">
+                        </div>
+                    </div>
+                    <div class="flip-card-back">
+                        <div class="terminal-header"><span>STATUS: CLASSIFIED</span><span>[●] REC</span></div>
+                        <div class="terminal-body">
+                            <div class="section-title red">⚠ GÓC KHUẤT (HIDDEN)</div>
+                            <div class="terminal-text">
+                                - Legacy Costs: Hệ thống 2G/3G cũ ngốn bao nhiêu tiền điện/bảo dưỡng? Kế hoạch tắt sóng giúp tiết kiệm bao nhiêu OPEX?<br>
+                                - Depreciation Cliff: Có hiện tượng kéo dài thời gian khấu hao để làm đẹp lợi nhuận không?
+                            </div>
+                            
+                            <div class="section-title green">⚡ DATA TASK</div>
+                            <div class="data-cmd">
+                                - Real ARPU Trend: Tính ARPU thực tế theo từng Quý.<br>
+                                - CAPEX/Revenue Ratio: Vẽ biểu đồ tỷ lệ Đầu tư/Doanh thu 10 năm để tìm điểm rơi dòng tiền tự do (FCF).
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="phase-wrapper">
+    <div class="phase-header" onclick="togglePhase(this)">
+        <div class="phase-info">
+            <div class="phase-num">03</div>
+            <div>
+                <div class="phase-title">KỸ NGHỆ TÀI CHÍNH & HỆ SINH THÁI (THE DARK ARTS)</div>
+                <div class="phase-desc">Mục tiêu: Bóc trần các thủ thuật ghi nhận doanh thu, chuyển giá và dòng tiền nội bộ.</div>
+            </div>
+        </div>
+        <div class="toggle-icon">▼</div>
+    </div>
+    <div class="phase-content">
+        <div class="grid">
+            <div class="flip-card" onclick="mobileFlip(this)">
+                <div class="flip-card-inner">
+                    <div class="flip-card-front">
+                        <div class="module-badge">MODULE 3.1</div>
+                        <h3 class="card-title">Ghi nhận doanh thu & Khoản phải thu (Aggressive Accounting)</h3>
+                        <div class="req-box">
+                            <div class="req-title">CORE REQUIREMENTS</div>
+                            <ul class="req-list">
+                                <li>Phương pháp POC (Percentage of Completion): Hiểu rủi ro của việc ghi nhận doanh thu theo tiến độ ước tính.</li>
+                            </ul>
+                        </div>
+                        <div class="flip-hint">[ TAP TO REVEAL HIDDEN DATA ]</div>
+                        <div class="deadline-wrapper" onclick="event.stopPropagation()">
+                            <span class="deadline-label">DEADLINE:</span>
+                            <input type="text" class="deadline-input" placeholder="dd/mm/yyyy">
+                        </div>
+                    </div>
+                    <div class="flip-card-back">
+                        <div class="terminal-header"><span>STATUS: CLASSIFIED</span><span>[●] REC</span></div>
+                        <div class="terminal-body">
+                            <div class="section-title red">⚠ GÓC KHUẤT (HIDDEN)</div>
+                            <div class="terminal-text">
+                                - Unbilled Receivables (Doanh thu trên giấy): Ghi nhận doanh thu để đạt KPI nhưng chưa xuất hóa đơn/chưa thu tiền. Nếu phình to -> Lợi nhuận ảo.<br>
+                                - Accrued Expenses: Có trích trước đủ lương thưởng/thầu phụ chưa? Hay giấu đi để lãi cao (Big Bath)?<br>
+                                - DSO: Số ngày thu tiền bình quân.
+                            </div>
+                            
+                            <div class="section-title green">⚡ DATA TASK</div>
+                            <div class="data-cmd">
+                                - Red Flag Chart: Vẽ biểu đồ tương quan [Tăng trưởng Doanh thu] và [Tăng trưởng Khoản phải thu]. Nếu Phải thu chạy nhanh hơn -> Cảnh báo.<br>
+                                - Unbilled Ratio: Tính tỷ lệ [Doanh thu dở dang / Tổng doanh thu]. >30% là rủi ro.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flip-card" onclick="mobileFlip(this)">
+                <div class="flip-card-inner">
+                    <div class="flip-card-front">
+                        <div class="module-badge">MODULE 3.2</div>
+                        <h3 class="card-title">Hệ sinh thái & Dòng tiền (Capital Allocation & Tax)</h3>
+                        <div class="req-box">
+                            <div class="req-title">CORE REQUIREMENTS</div>
+                            <ul class="req-list">
+                                <li>Mô hình Holding: Dùng dòng tiền từ "Bò sữa" (Telco) nuôi "Ngôi sao" (Tech/AI).</li>
+                            </ul>
+                        </div>
+                        <div class="flip-hint">[ TAP TO REVEAL HIDDEN DATA ]</div>
+                        <div class="deadline-wrapper" onclick="event.stopPropagation()">
+                            <span class="deadline-label">DEADLINE:</span>
+                            <input type="text" class="deadline-input" placeholder="dd/mm/yyyy">
+                        </div>
+                    </div>
+                    <div class="flip-card-back">
+                        <div class="terminal-header"><span>STATUS: CLASSIFIED</span><span>[●] REC</span></div>
+                        <div class="terminal-body">
+                            <div class="section-title red">⚠ GÓC KHUẤT (HIDDEN)</div>
+                            <div class="terminal-text">
+                                - Transfer Pricing: Có đẩy lợi nhuận về pháp nhân ở Khu CNC (thuế 0-5%) không? Tính Thuế suất thực tế.<br>
+                                - Capitalizing R&D: Lương kỹ sư làm Product được tính vào chi phí ngay (OPEX) hay vốn hóa thành "Tài sản vô hình" (CAPEX)?<br>
+                                - Internal Lending: Soi giao dịch bên liên quan: Ai vay ai? Lãi suất?
+                            </div>
+                            
+                            <div class="section-title green">⚡ DATA TASK</div>
+                            <div class="data-cmd">
+                                - Tax Shield Analysis: (Thuế suất 20% - Thuế suất thực tế) * LNTT = Tiền tiết kiệm nhờ ưu đãi.<br>
+                                - Intangible Check: Soi mục "Tài sản vô hình" và "Chi phí xây dựng dở dang".
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="phase-wrapper">
+    <div class="phase-header" onclick="togglePhase(this)">
+        <div class="phase-info">
+            <div class="phase-num">04</div>
+            <div>
+                <div class="phase-title">ĐỊNH GIÁ & TƯƠNG QUAN (THE VERDICT)</div>
+                <div class="phase-desc">Mục tiêu: Tổng hợp dữ liệu để dự phóng và ra quyết định đầu tư.</div>
+            </div>
+        </div>
+        <div class="toggle-icon">▼</div>
+    </div>
+    <div class="phase-content">
+        <div class="grid">
+            <div class="flip-card" onclick="mobileFlip(this)">
+                <div class="flip-card-inner">
+                    <div class="flip-card-front">
+                        <div class="module-badge">MODULE 4.1</div>
+                        <h3 class="card-title">Dự phóng & Định giá (Forecast & Valuation)</h3>
+                        <div class="req-box">
+                            <div class="req-title">CORE REQUIREMENTS</div>
+                            <ul class="req-list">
+                                <li>SOTP (Sum-of-the-parts): Tách bóc: Telco (Tăng trưởng chậm) -> EV/EBITDA. Tech (Tăng trưởng nhanh) -> P/E hoặc PEG.</li>
+                                <li>Key Drivers: Tỷ giá USD/JPY, Tăng trưởng nhân sự, Backlog.</li>
+                            </ul>
+                        </div>
+                        <div class="flip-hint">[ TAP TO REVEAL HIDDEN DATA ]</div>
+                        <div class="deadline-wrapper" onclick="event.stopPropagation()">
+                            <span class="deadline-label">DEADLINE:</span>
+                            <input type="text" class="deadline-input" placeholder="dd/mm/yyyy">
+                        </div>
+                    </div>
+                    <div class="flip-card-back">
+                        <div class="terminal-header"><span>STATUS: CLASSIFIED</span><span>[●] REC</span></div>
+                        <div class="terminal-body">
+                            <div class="section-title red">⚠ GÓC KHUẤT (HIDDEN)</div>
+                            <div class="terminal-text">
+                                - Goodwill Risk: Với các công ty hay M&A, khoản Lợi thế thương mại có rủi ro bị đánh giá lại (Impairment) gây lỗ lớn không?
+                            </div>
+                            
+                            <div class="section-title green">⚡ DATA TASK</div>
+                            <div class="data-cmd">
+                                - Xây dựng mô hình SOTP trên Excel.<br>
+                                - Sensitivity Analysis: Lợi nhuận thay đổi thế nào nếu Tỷ giá biến động +/- 5%?
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flip-card" onclick="mobileFlip(this)">
+                <div class="flip-card-inner">
+                    <div class="flip-card-front">
+                        <div class="module-badge">MODULE 4.2</div>
+                        <h3 class="card-title">Tương quan & Chiến lược (Correlation & Strategy)</h3>
+                        <div class="req-box">
+                            <div class="req-title">CORE REQUIREMENTS</div>
+                            <ul class="req-list">
+                                <li>Xác định các Catalyst (Chất xúc tác) cho giá cổ phiếu.</li>
+                            </ul>
+                        </div>
+                        <div class="flip-hint">[ TAP TO REVEAL HIDDEN DATA ]</div>
+                        <div class="deadline-wrapper" onclick="event.stopPropagation()">
+                            <span class="deadline-label">DEADLINE:</span>
+                            <input type="text" class="deadline-input" placeholder="dd/mm/yyyy">
+                        </div>
+                    </div>
+                    <div class="flip-card-back">
+                        <div class="terminal-header"><span>STATUS: CLASSIFIED</span><span>[●] REC</span></div>
+                        <div class="terminal-body">
+                            <div class="section-title red">⚠ GÓC KHUẤT (HIDDEN)</div>
+                            <div class="terminal-text">
+                                - Lag Analysis (Phân tích độ trễ): Tỷ giá tăng -> Bao lâu phản ánh vào Biên lãi gộp? Tin trúng thầu -> Giá cổ phiếu chạy trước hay sau?
+                            </div>
+                            
+                            <div class="section-title green">⚡ DATA TASK</div>
+                            <div class="data-cmd">
+                                - Correlation Matrix: Chạy hàm CORREL giữa [Giá cổ phiếu Tech VN] với: [Chỉ số Nasdaq], [Tỷ giá USD/VND & JPY/VND], [Giá trị mua ròng Khối ngoại].
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="deliverables-container">
+    <div style="font-family: 'Chakra Petch'; font-size: 1.5rem; color: #fff; margin-bottom: 20px; text-align: center;">
+        <span style="color: var(--neon-green)">>></span> REQUIRED DELIVERABLES
+    </div>
+    <div class="dl-grid">
+        <div class="dl-item">
+            <div class="dl-title">BỘ CHART NGÀNH (MACRO)</div>
+            <div class="dl-desc">Sơ đồ Chuỗi giá trị & Sở hữu cáp quang biển; Biểu đồ HHI & Thị phần thuê bao; Tháp dân số nhân lực IT.</div>
+        </div>
+        <div class="dl-item">
+            <div class="dl-title">BỘ CHART DOANH NGHIỆP (MICRO)</div>
+            <div class="dl-desc">Unit Economics: Revenue/Head, Cost/Head; Telco Metrics: ARPU thực, CAPEX/Revenue.</div>
+        </div>
+        <div class="dl-item">
+            <div class="dl-title">HỒ SƠ "PHÁP Y" TÀI CHÍNH</div>
+            <div class="dl-desc">Bảng theo dõi Unbilled Receivables, DSO, Goodwill; Phân tích Thuế suất thực tế & Dòng tiền bên liên quan.</div>
+        </div>
+        <div class="dl-item">
+            <div class="dl-title">FILE EXCEL VALUATION</div>
+            <div class="dl-desc">Model SOTP tách riêng mảng Tech/Telco; Ma trận tương quan (Correlation Matrix) với các biến vĩ mô.</div>
+        </div>
+        <div class="dl-item">
+            <div class="dl-title">BÁO CÁO CUỐI: INVESTMENT THESIS</div>
+            <div class="dl-desc">Luận điểm đầu tư: Mua vì Tăng trưởng hay Cổ tức? Rủi ro lớn nhất là Tỷ giá hay Nhân sự?</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function togglePhase(header) {
+        const wrapper = header.parentElement;
+        const content = wrapper.querySelector('.phase-content');
+        const cards = wrapper.querySelectorAll('.flip-card');
+        wrapper.classList.toggle('active');
+        if (wrapper.classList.contains('active')) {
+            cards.forEach((card, index) => {
+                card.style.animation = 'none'; card.offsetHeight;
+                card.style.animation = `slideUpFade 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) forwards`;
+                card.style.animationDelay = `${index * 0.15}s`;
+            });
+        } else { cards.forEach(card => { card.style.animation = 'none'; card.style.opacity = '0'; }); }
+    }
+    function mobileFlip(card) { if (window.innerWidth <= 768) { card.classList.toggle('mobile-flip'); } }
+</script>
+
+</body>
+</html>
